@@ -5,6 +5,8 @@ All notable changes to this repository are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-14
+
 ### Changed
 - README: the platform runs three domain engines, fraud, procurement and manufacturing;
   AI governance is the OpSentry product, not an engine. The open-source list now
