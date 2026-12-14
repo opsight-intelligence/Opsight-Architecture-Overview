@@ -13,11 +13,15 @@
 
 **[Open the interactive platform map](https://opsight-intelligence.github.io/Opsight-Architecture-Overview/architecture.html)**
 
-Opsight is a **federated multi-domain intelligence platform**. Independent
-domain engines — spanning areas such as fraud, maritime, manufacturing, and
-AI-governance — each run their own **collect → assess** pipeline and publish a
-single, standardized **intelligence contract** to a shared bus. A federation
-gateway then exposes these assessments to executive-facing AI personas.
+Opsight is a **federated multi-domain intelligence platform**. Three
+independent domain engines — **fraud**, **procurement** and **manufacturing** —
+each run their own **collect → assess** pipeline and publish a single,
+standardized **intelligence contract** to a shared bus. A federation gateway
+then exposes these assessments to the analyst console and to executive-facing
+AI personas.
+
+AI governance is a separate product, not an engine: **OpSentry**, open-source
+guardrails for AI coding assistants (see below).
 
 The guiding idea is **contract-first architecture**: one shared schema, strict
 separation between pure business logic and I/O, and engines that stay fully
@@ -33,8 +37,9 @@ It shows the domain engines, the shared pipeline and intelligence contract, the 
 product lines and the customers they serve. Click a node to see everything it connects to.
 
 OpSentry, the guardrail product for AI coding assistants, is open source:
-[opsentry](https://github.com/opsight-intelligence/opsentry) and the free
-[opsentry-action](https://github.com/opsight-intelligence/opsentry-action) for pull request scans.
+[opsentry](https://github.com/opsight-intelligence/opsentry), the free
+[opsentry-action](https://github.com/opsight-intelligence/opsentry-action) for pull request scans, and the
+[homebrew-opsentry](https://github.com/opsight-intelligence/homebrew-opsentry) tap.
 
 ---
 
