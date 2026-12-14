@@ -5,6 +5,17 @@ All notable changes to this repository are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-14
+
+### Changed
+- README: the platform runs three domain engines, fraud, procurement and manufacturing;
+  AI governance is the OpSentry product, not an engine. The open-source list now
+  includes the Homebrew tap.
+- Map subtitle names the three engines and OpSentry and is dated December 2026.
+
+### Added
+- `.gitignore` for local agent-loop working files and a `.claude/harness.json`.
+
 ## [0.2.1] - 2026-11-17
 
 ### Added
