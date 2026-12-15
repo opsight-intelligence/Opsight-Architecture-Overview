@@ -5,6 +5,18 @@ All notable changes to this repository are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Changed
+- Platform map brought up to date (51 nodes, 79 links): the corporate registry joins the entity graph,
+  sanctions screening and consortium exchange as the bus's fourth platform layer; the analyst console is
+  described as one console read through per-customer roles, with the nightly watchlist; the fraud,
+  procurement and manufacturing lines and their buyer groups match what each line sells today; the
+  manufacturing engine's nightly agent and the planned defence domain are shown. Subtitle dated
+  15 December 2026.
+- README describes the four platform layers and the console; the light and dark preview images are
+  re-rendered from the updated map.
+
 ## [0.2.2] - 2026-12-14
 
 ### Changed
