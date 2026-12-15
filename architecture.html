@@ -74,8 +74,10 @@ svg.zoomed .node.minor text, .node.minor.lit text { display: block; }
 <aside>
   <h1>Opsight Intelligence platform</h1>
   <p class="sub">How the platform fits together: the three domain engines (fraud, procurement, manufacturing), the
-    shared pipeline and contract, the bus and gateway, product lines and who they serve, and OpSentry, the
-    open-source AI-governance product. Implementation repositories are private. December 2026.</p>
+    shared pipeline and contract, the bus and its four platform layers (entity graph, sanctions screening, corporate
+    registry, consortium exchange), the gateway and the one console every customer reads through, product lines and
+    who they serve, and OpSentry, the open-source AI-governance product. Implementation repositories are private.
+    Updated 15 December 2026.</p>
   <input type="search" id="q" placeholder="Search, e.g. sanctions or entity" aria-label="Search nodes">
   <h2>Show</h2>
   <div class="kinds" id="kinds"></div>
@@ -102,18 +104,21 @@ function edge(a, b, rel) { E.push({ a, b, rel }); }
 
 const COMPONENTS = {
   "Intelligence contract": "One shared, versioned schema every engine publishes to, so domains evolve without breaking consumers.",
-  "Intelligence bus": "Postgres-backed store of every published artifact, with the entity graph, sanctions screening and consortium exchange beside it.",
-  "Entity graph": "Real-world entities resolved across domains, linked by typed edges that each cite the artifact behind them.",
-  "Sanctions screening": "Matches entities against public sanctions lists and records every match with its evidence.",
+  "Intelligence bus": "Postgres-backed store of every published artifact, with the four platform layers beside it: entity graph, sanctions screening, corporate registry and consortium exchange.",
+  "Entity graph": "One entity per firm, channel, account, wallet, phone, agency or domain, resolved across domains by its identifiers. Typed links each cite the artifact behind them; a person is never a node.",
+  "Sanctions screening": "Every entity, every night, against public sanctions lists. A hit is an exact key or name match on a corporation, never fuzzy and never on a person, and names the list entry.",
+  "Corporate registry": "Corporate bidders matched to their public registry profile and confirmed by business number; two bidders sharing an officer or an address become a link that can be cited.",
   "Consortium exchange": "Members share hashed risk signals; a key reported by two or more members becomes a corroboration, and no raw data leaves a member.",
   "Federation gateway (MCP)": "Exposes the bus as MCP tools and an HTTP API for AI personas, the analyst console and client agents.",
-  "Analyst console": "Web console for analysts over the gateway, with role-based access per client.",
+  "Analyst console": "One console for every customer: reports, the market network, entity pages, a watchlist and a case assistant that answers only from the records. Each customer's role on the server sets the domains and markets they see.",
+  Watchlist: "A customer's own identifiers (accounts, phones, wallets, channels), re-checked every night against everything collected, with a digest when one moves.",
   "Alerting": "Change alerts per client subscription, delivered by file, webhook or email.",
   "AI personas": "Executive-facing AI personas that read structured assessments through the gateway.",
   "Orchestration": "Scheduled runs of every engine, the platform layer and the alerts.",
 };
 for (const [id, info] of Object.entries(COMPONENTS)) node(id, "component", info);
-for (const c of ["Entity graph", "Sanctions screening", "Consortium exchange"]) edge("Intelligence bus", c, "holds");
+for (const c of ["Entity graph", "Sanctions screening", "Corporate registry", "Consortium exchange"]) edge("Intelligence bus", c, "holds");
+edge("Analyst console", "Watchlist", "offers"); edge("Watchlist", "Entity graph", "checks against"); edge("Alerting", "Watchlist", "sends digests for");
 edge("Intelligence bus", "Intelligence contract", "validates against");
 edge("Federation gateway (MCP)", "Intelligence bus", "reads"); edge("Alerting", "Intelligence bus", "listens to");
 edge("Analyst console", "Federation gateway (MCP)", "calls"); edge("AI personas", "Federation gateway (MCP)", "queries");
@@ -130,19 +135,19 @@ for (let i = 1; i < STAGES.length; i++) edge(STAGES[i - 1], STAGES[i], "feeds");
 edge("Publish", "Intelligence bus", "writes to");
 
 const ENGINES = {
-  "Fraud engine": ["Open-source intelligence on fraud and mule networks.", "Fraud intelligence", ["Public messaging channels"]],
+  "Fraud engine": ["Open-source intelligence on online drug and fraud markets: vishing, mule-account and laundering networks, including identifiers hidden in images.", "Fraud intelligence", ["Public messaging channels"]],
   "Procurement engine": ["Public tender and company registry intelligence.", "Procurement intelligence", ["Public tender data", "Corporate disclosures"]],
-  "Manufacturing engine": ["Operations intelligence for mould and press makers.", "Manufacturing intelligence", ["Plant and ERP data"]],
+  "Manufacturing engine": ["Operations intelligence from a plant's own exports; a nightly agent senses every machine, reasons over weeks of cycle data, acts with a root cause and a work order, and records the trail.", "Manufacturing intelligence", ["Plant and ERP data"]],
 };
 const SOURCES = {
   "Public messaging channels": "Public broadcast channels where fraud services advertise.",
   "Public tender data": "Public procurement open data: notices, awards and prices.",
   "Corporate disclosures": "Public company registry and disclosure filings.",
   "Plant and ERP data": "The customer's own machine, production and ERP records, read in place.",
-  "Sanctions lists": "Public sanctions lists such as OFAC, UN, EU and UK.",
+  "Sanctions lists": "Public sanctions lists: OFAC (including digital-currency addresses) and the UN consolidated list today, more lists next.",
 };
 for (const [id, info] of Object.entries(SOURCES)) node(id, "source", info);
-edge("Sanctions screening", "Sanctions lists", "screens against");
+edge("Sanctions screening", "Sanctions lists", "screens against"); edge("Corporate registry", "Corporate disclosures", "reads");
 for (const [id, [info, line, sources]] of Object.entries(ENGINES)) {
   node(id, "engine", info); edge(id, "Collect", "runs the pipeline from"); edge(id, "Intelligence contract", "conforms to");
   edge(id, line, "delivers"); edge("Orchestration", id, "schedules"); for (const s of sources) edge(id, s, "collects from");
@@ -165,9 +170,10 @@ edge("Collect", "Signal", "produces"); edge("Normalize", "Observation", "produce
 edge("Assess", "Assessment", "produces"); edge("Publish", "Intelligence artifact", "produces");
 
 const LINES = {
-  "Fraud intelligence": ["Mule and wallet feeds, early warning and periodic intelligence packages.", ["Banks and fintech", "Crypto exchanges"]],
-  "Procurement intelligence": ["Prospect lists and should-price files built from public tender data.", ["Bid consulting firms"]],
-  "Manufacturing intelligence": ["Throughput, utilisation, cycle efficiency and ROI for mould makers.", ["Mould and press makers"]],
+  "Fraud intelligence": ["Daily, weekly and monthly reports on drug and fraud markets with every statement graded by evidence, mule-account and wallet feeds, bank exposure reports and nightly watchlist monitoring.", ["Agencies and investigators", "Banks and payment firms", "Regulators and compliance teams"]],
+  "Procurement intelligence": ["Every tender, bidder and winning price against its published estimate, a should-price calculator, related-bidder screens and integrity checks.", ["Public bodies and audit teams", "Bid consulting firms"]],
+  "Manufacturing intelligence": ["Forensic findings on throughput, cycle-time efficiency and utilisation, each with root cause, quantified impact and ranked actions.", ["Plant and operations leaders"]],
+  "Defence and new domains": ["Planned. The next domains arrive as lines publishing to the platform and a role that may read them, defence first; nothing a current customer sees changes.", []],
   OpSentry: ["Guardrails for AI coding assistants: local hooks, pull request scans and governance reports.", ["Engineering teams"]],
 };
 for (const [id, [info, segments]] of Object.entries(LINES)) {
@@ -175,6 +181,8 @@ for (const [id, [info, segments]] of Object.entries(LINES)) {
 }
 edge("Consortium exchange", "Fraud intelligence", "powers"); edge("Sanctions screening", "Fraud intelligence", "powers");
 edge("Alerting", "Fraud intelligence", "delivers"); edge("Federation gateway (MCP)", "Procurement intelligence", "serves");
+edge("Corporate registry", "Procurement intelligence", "powers"); edge("Watchlist", "Fraud intelligence", "powers");
+edge("Defence and new domains", "Intelligence contract", "will conform to"); edge("Defence and new domains", "Analyst console", "will be read through");
 
 const OSS = {
   opsentry: "OpSentry guardrail hooks for Claude Code. Apache-2.0. github.com/opsight-intelligence/opsentry",
@@ -195,7 +203,9 @@ const PASSIVE = {
   "runs the pipeline from": "starts the pipeline of", "conforms to": "followed by", delivers: "delivered by",
   schedules: "scheduled by", "collects from": "collected by", defines: "defined by", cites: "cited by", embeds: "embedded in",
   "is about": "subject of", links: "linked by", produces: "produced by", "sold to": "buys", powers: "powered by",
-  serves: "served by", packages: "packaged by",
+  serves: "served by", packages: "packaged by", offers: "offered by", "checks against": "checked by",
+  "sends digests for": "digests sent by", "will conform to": "will be followed by",
+  "will be read through": "will read",
 };
 const shown = new Set(Object.keys(KINDS));
 const SVG_NS = "http://www.w3.org/2000/svg";
