@@ -5,6 +5,8 @@ All notable changes to this repository are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Changed
 - Platform map brought up to date (51 nodes, 79 links): the corporate registry joins the entity graph,
   sanctions screening and consortium exchange as the bus's fourth platform layer; the analyst console is
